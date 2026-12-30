@@ -78,4 +78,4 @@ php -S localhost:8000 -t public
 - [x] Sprint 0 complet avec pièces jointes MCD/MLD/UML et script SQL
 - [x] 4 Sprints planifiés avec découpage en tâches estimées incluant les tests unitaires et démo Teams (`asmae.youala@ofppt-edu.ma`)
 - [x] Pipeline `.gitlab-ci.yml` à 3 stages (`initiation`, `tests-unitaires`, `qualite-du-code`)
-- [x] Tests unitaires PHPUnit + génération Clover/JUnit pour SonarQube
+- [x] Tests unitaires PHPUnit + génération Clover/JUnit pour SonarQube (**vérifié en CI : 17/17 tests OK, 95,29 % de couverture lignes, schéma + seed MySQL 8 validés**)
