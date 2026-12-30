@@ -1,0 +1,8 @@
+vendor/
+phpunit-coverage-result.xml
+phpunit-execution-result.xml
+.phpunit.result.cache
+.scannerwork/
+.env
+.DS_Store
+Thumbs.db

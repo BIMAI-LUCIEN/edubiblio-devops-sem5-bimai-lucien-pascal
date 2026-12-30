@@ -1,0 +1,61 @@
+name: Verify EduBiblio PHPUnit, Coverage & MySQL Schema
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  verify-sem5:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: rootpassword
+          MYSQL_DATABASE: edubiblio
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -prootpassword"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2 with Xdebug
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: pdo_mysql
+          coverage: xdebug
+          tools: composer
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Verify MySQL schema and seed
+        run: |
+          mysql -h 127.0.0.1 -u root -prootpassword < database/schema.sql
+          mysql -h 127.0.0.1 -u root -prootpassword < database/seed.sql
+          mysql -h 127.0.0.1 -u root -prootpassword -e "USE edubiblio; SHOW TABLES; SELECT COUNT(*) AS total_books FROM books;"
+
+      - name: Run PHPUnit with Xdebug Coverage (Clover & JUnit)
+        env:
+          XDEBUG_MODE: coverage
+        run: |
+          vendor/bin/phpunit \
+            --coverage-text \
+            --coverage-clover=phpunit-coverage-result.xml \
+            --log-junit=phpunit-execution-result.xml
+
+      - name: Upload PHPUnit reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: phpunit-reports
+          path: |
+            phpunit-coverage-result.xml
+            phpunit-execution-result.xml

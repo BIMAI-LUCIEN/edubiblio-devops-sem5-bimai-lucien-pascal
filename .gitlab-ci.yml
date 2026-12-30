@@ -1,0 +1,41 @@
+# Pipeline CI/CD GitLab — Mini-projet SEM5 (EduBiblio)
+# 3 stages obligatoires : initiation, tests-unitaires, qualite-du-code
+
+stages:
+  - initiation
+  - tests-unitaires
+  - qualite-du-code
+
+initiation-job:
+  stage: initiation
+  script:
+    - echo "==============================================="
+    - echo "Initialisation du pipeline CI/CD EduBiblio SEM5"
+    - echo "Branche : $CI_COMMIT_REF_NAME | Commit : $CI_COMMIT_SHORT_SHA"
+    - echo "==============================================="
+    - php -v
+    - composer install --no-interaction --prefer-dist
+
+tests-unitaires-job:
+  stage: tests-unitaires
+  variables:
+    XDEBUG_MODE: "coverage"
+  artifacts:
+    when: always
+    reports:
+      junit: phpunit-execution-result.xml
+    paths:
+      - phpunit-execution-result.xml
+      - phpunit-coverage-result.xml
+  script:
+    - vendor/bin/phpunit --coverage-clover=phpunit-coverage-result.xml --log-junit=phpunit-execution-result.xml
+
+qualite-du-code-job:
+  stage: qualite-du-code
+  variables:
+    GIT_CLEAN_FLAGS: none
+  script:
+    # Runner Windows (adapter le chemin de sonar-scanner.bat et définir SONAR_TOKEN dans GitLab CI/CD Variables)
+    - 'C:\sonar-scanner\bin\sonar-scanner.bat -D"sonar.qualitygate.wait=true" -D"sonar.projectKey=edubiblio-sem5" -D"sonar.sources=src" -D"sonar.tests=tests" -D"sonar.php.coverage.reportPaths=phpunit-coverage-result.xml" -D"sonar.php.tests.reportPath=phpunit-execution-result.xml" -D"sonar.host.url=http://localhost:9000" -D"sonar.login=%SONAR_TOKEN%"'
+    # Variante Linux / Docker Runner (décommenter à la place de la ligne Windows ci-dessus) :
+    # - sonar-scanner -Dsonar.qualitygate.wait=true -Dsonar.projectKey=edubiblio-sem5 -Dsonar.sources=src -Dsonar.tests=tests -Dsonar.php.coverage.reportPaths=phpunit-coverage-result.xml -Dsonar.php.tests.reportPath=phpunit-execution-result.xml -Dsonar.host.url="${SONAR_HOST_URL:-http://localhost:9000}" -Dsonar.login="$SONAR_TOKEN"
