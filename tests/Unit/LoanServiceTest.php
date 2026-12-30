@@ -30,12 +30,17 @@ final class LoanServiceTest extends TestCase
 
         $loan = $this->service->createLoan($book, $member, 1, $loanDate);
 
+        self::assertNull($loan->getId());
+        self::assertSame(1, $loan->getBookId());
+        self::assertSame(2, $loan->getMemberId());
+        self::assertSame('2025-01-01', $loan->getLoanDate()->format('Y-m-d'));
         self::assertSame(1, $book->getAvailableCopies());
         self::assertSame('2025-01-15', $loan->getDueDate()->format('Y-m-d'));
         self::assertTrue($loan->isOverdue(new DateTimeImmutable('2025-01-18')));
 
         $returned = $this->service->returnLoan($loan, $book, new DateTimeImmutable('2025-01-18'));
 
+        self::assertSame('2025-01-18', $returned->getReturnDate()?->format('Y-m-d'));
         self::assertSame(Loan::STATUS_RETOURNE, $returned->getStatus());
         self::assertSame(750.0, $returned->getPenaltyAmount());
         self::assertSame(2, $book->getAvailableCopies());

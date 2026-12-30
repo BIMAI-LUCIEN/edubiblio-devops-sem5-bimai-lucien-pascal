@@ -15,6 +15,11 @@ final class MemberTest extends TestCase
         $student = new Member(1, 'IUT-2025-002', 'Nadia Kamga', 'nadia@edubiblio.local', Member::ROLE_ETUDIANT);
         $teacher = new Member(2, 'IUT-2025-004', 'Dr. Joel Minka', 'joelminka@ccntechnologies.com', Member::ROLE_ENSEIGNANT);
 
+        self::assertSame(1, $student->getId());
+        self::assertSame('IUT-2025-002', $student->getMatricule());
+        self::assertSame('Nadia Kamga', $student->getFullName());
+        self::assertSame('nadia@edubiblio.local', $student->getEmail());
+        self::assertSame(Member::ROLE_ETUDIANT, $student->getRole());
         self::assertSame(3, $student->getMaxActiveLoans());
         self::assertSame(5, $teacher->getMaxActiveLoans());
         self::assertTrue($student->isActive());

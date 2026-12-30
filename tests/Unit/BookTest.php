@@ -15,7 +15,14 @@ final class BookTest extends TestCase
         $book = new Book(1, '978-0132350884', 'Clean Code', 'Robert C. Martin', 2008, 2, 2, 1);
 
         self::assertTrue($book->isAvailable());
+        self::assertSame(1, $book->getId());
+        self::assertSame('978-0132350884', $book->getIsbn());
+        self::assertSame('Clean Code', $book->getTitle());
+        self::assertSame('Robert C. Martin', $book->getAuthor());
+        self::assertSame(2008, $book->getPublicationYear());
+        self::assertSame(2, $book->getTotalCopies());
         self::assertSame(2, $book->getAvailableCopies());
+        self::assertSame(1, $book->getCategoryId());
 
         $book->borrowCopy();
         self::assertSame(1, $book->getAvailableCopies());
